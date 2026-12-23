@@ -1,6 +1,8 @@
 /* Drawing tools for an angled room. 1 tile = 40 px. x runs down-right, y runs down-left, z is up in px. */
 export const A = 40, WALL = 132, K = '#33241f';
 let G = [], gid = 0;
+/* which picture of a moving item is being drawn */
+export const fx = { f: 0 };
 export const iso = (x, y, z = 0) => [(x - y) * A, (x + y) * A / 2 - z];
 export const f1 = n => Math.round(n * 10) / 10;
 export function sh(c, f) { return '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.max(0, Math.min(255, Math.round(f <= 1 ? v * f : v + (255 - v) * (f - 1)))).toString(16).padStart(2, '0'); }).join(''); }
@@ -29,7 +31,8 @@ export function pen(r, W, D) {
     legs(x, y, w, d, h, c, t = .1) { for (const [a, b] of [[0, 0], [w - t, 0], [0, d - t], [w - t, d - t]]) g.box(x + a, y + b, 0, t, t, h, c); return g; },
     shadow(x = .05, y = .05, dx = W - .05, dy = D - .05, o = .2) { const q = m(x, y, dx, dy); under += poly([iso(q[0], q[1]), iso(q[0] + q[2], q[1]), iso(q[0] + q[2], q[1] + q[3]), iso(q[0], q[1] + q[3])], '#000', '', `opacity="${o}"`); return g; },
     round(rad = .4, o = .2) { const q = m(W / 2, D / 2), [a, b] = iso(q[0], q[1]); under += `<ellipse cx="${f1(a)}" cy="${f1(b)}" rx="${f1(rad * 56)}" ry="${f1(rad * 28)}" opacity="${o}"/>`; return g; },
-    done: () => under + order(parts).map(p => p.s).join('')
+    /* half 'a' is what sits behind a person in the seat, half 'b' is what passes in front of them */
+    done(half, seats) { let l = order(parts); if (half) { const over = p => p.z1 > seats[0][2] + 3.5 && seats.every(([a, b]) => { const [x, y] = m(a, b); return (p.x0 >= x + .1 || p.y0 >= y + .1) && p.x1 > x - .1 && p.y1 > y - .1; }); l = l.filter(p => over(p) === (half === 'b')); } return (half === 'b' ? '' : under) + l.map(p => p.s).join(''); }
   };
   return g;
 }

@@ -37,7 +37,7 @@ export function practice(uid) {
   const tell = () => { const o = load(); for (const s of subs) { const j = JSON.stringify(at(o, s.p)); if (j !== s.j) { s.j = j; s.cb(j ? JSON.parse(j) : null); } } };
   addEventListener('storage', e => { if (e.key === KEY) tell(); });
   const log = window.__writes = [];
-  const w = (p, v) => { log.push([uid, p, v]); put(p, v); setTimeout(tell, 0); return Promise.resolve(); };
+  const w = (p, v) => { log.push([uid, p, v]); put(p, v); tell(); return Promise.resolve(); };
   if (!load().members) put('members', { you: 'Robin', pal: 'Pat', bud: 'Sam' });
   return {
     live: false, uid, now: () => Date.now(), stamp: () => Date.now(), onUser: cb => cb(uid), signIn: async () => {}, signOut: async () => location.reload(),
