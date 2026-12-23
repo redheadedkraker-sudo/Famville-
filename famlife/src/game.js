@@ -302,7 +302,7 @@ function labels(t) {
 function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); cx.fill(); }
 function wrapText(s, m) { const o = []; let l = ''; for (let w of s.split(' ')) { while (cx.measureText(w).width > m) { let n = w.length; while (n > 1 && cx.measureText(w.slice(0, n)).width > m) n--; if (l) { o.push(l); l = ''; } o.push(w.slice(0, n)); w = w.slice(n); } if (l && cx.measureText(l + ' ' + w).width > m) { o.push(l); l = w; } else l = l ? l + ' ' + w : w; } if (l) o.push(l); return o.slice(0, 5); }
 let camDt = .016;
-function frame(t) { const dt = Math.min(.1, (t - lastT) / 1000); lastT = t; if (started && W) { camDt = dt; edgePan(dt); step(dt, t); drawAll(t); } requestAnimationFrame(frame); }
+function frame(t) { if (t - lastT > 1500) for (const u in people) { const q = people[u], e = q.path[q.path.length - 1]; if (e) { q.x = e.x; q.y = e.y; q.path = [e]; } } const dt = Math.min(.1, (t - lastT) / 1000); lastT = t; if (started && W) { camDt = dt; edgePan(dt); step(dt, t); drawAll(t); } requestAnimationFrame(frame); }
 
 /* ---------- touch ---------- */
 const world = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - W / 2) / zoom + cam.x, (e.clientY - r.top - H / 2) / zoom + cam.y]; };
