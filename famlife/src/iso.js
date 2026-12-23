@@ -3,10 +3,13 @@ export const A = 40, WALL = 132, K = '#33241f';
 let G = [], gid = 0;
 /* which picture of a moving item is being drawn */
 export const fx = { f: 0 };
+/* what is being painted: which colors belong to the main fabric, and what the frame is made of */
+export const ink = { tag: null, frame: null, main: null, set: null };
+export const defs = s => { G.push(s); }, nextId = () => 'g' + (gid++);
 export const iso = (x, y, z = 0) => [(x - y) * A, (x + y) * A / 2 - z];
 export const f1 = n => Math.round(n * 10) / 10;
-export function sh(c, f) { return '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.max(0, Math.min(255, Math.round(f <= 1 ? v * f : v + (255 - v) * (f - 1)))).toString(16).padStart(2, '0'); }).join(''); }
-export function lg(a, b, x = 0, y = 1) { const id = 'g' + (gid++); G.push(`<linearGradient id="${id}" x1="0" y1="0" x2="${x}" y2="${y}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`); return `url(#${id})`; }
+export function sh(c, f) { if (ink.frame && c !== ink.main && ink.set.has(c)) c = ink.frame; const o = '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.max(0, Math.min(255, Math.round(f <= 1 ? v * f : v + (255 - v) * (f - 1)))).toString(16).padStart(2, '0'); }).join(''); if (ink.tag && ink.tag.has(c)) ink.tag.add(o); return o; }
+export function lg(a, b, x = 0, y = 1) { const id = 'g' + (gid++); G.push(`<linearGradient id="${id}" x1="0" y1="0" x2="${x}" y2="${y}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`); const u = `url(#${id})`; if (ink.tag && (ink.tag.has(a) || ink.tag.has(b))) ink.tag.add(u); return u; }
 export const poly = (ps, fill, st, ex = '') => `<path d="M${ps.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L')}z" fill="${fill}"${st ? ` stroke="${st}" stroke-linejoin="round"` : ''} ${ex}/>`;
 export const R = (x, y, w, h, f, s, sw = 1, ex = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${f}"${s ? ` stroke="${s}" stroke-width="${sw}"` : ''} ${ex}/>`;
 export function wrap(inner, x, y, w, h) { const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}"><defs>${G.join('')}</defs>${inner}</svg>`; G = []; return { svg: s, x, y, w, h }; }
@@ -24,9 +27,9 @@ export function pen(r, W, D) {
   const g = {
     r, W, D, at: (x, y, z = 0) => { const p = m(x, y); return iso(p[0], p[1], z); },
     box(x, y, z, dx, dy, dz, c, top) { [x, y, dx, dy] = m(x, y, dx, dy); const X = x + dx, Y = y + dy, Z = z + dz, s = sh(c, .42);
-      parts.push({ x0: x, y0: y, x1: X, y1: Y, z0: z, z1: Z, s: poly([iso(x, Y, z), iso(X, Y, z), iso(X, Y, Z), iso(x, Y, Z)], lg(sh(c, 1.06), sh(c, .86)), s) + poly([iso(X, y, z), iso(X, Y, z), iso(X, Y, Z), iso(X, y, Z)], lg(sh(c, .8), sh(c, .62)), s) + poly([iso(x, y, Z), iso(X, y, Z), iso(X, Y, Z), iso(x, Y, Z)], top || lg(sh(c, 1.34), sh(c, 1.12)), s) }); return g; },
+      parts.push({ x0: x, y0: y, x1: X, y1: Y, z0: z, z1: Z, s: poly([iso(x, Y, z), iso(X, Y, z), iso(X, Y, Z), iso(x, Y, Z)], lg(sh(c, 1.06), sh(c, .86)), s, 'data-f="l"') + poly([iso(X, y, z), iso(X, Y, z), iso(X, Y, Z), iso(X, y, Z)], lg(sh(c, .8), sh(c, .62)), s, 'data-f="r"') + poly([iso(x, y, Z), iso(X, y, Z), iso(X, Y, Z), iso(x, Y, Z)], top || lg(sh(c, 1.34), sh(c, 1.12)), s, 'data-f="t"') }); return g; },
     front(x, y, z, w, inner) { if (r > 1) return g; const [a, b] = r ? iso(y, x + w, z) : iso(x, y, z), q = m(x, y, w, 0); parts.push({ x0: q[0], y0: q[1], x1: q[0] + q[2], y1: q[1] + q[3], z0: z, z1: z + 1, s: `<g transform="matrix(1 ${r ? -.5 : .5} 0 1 ${f1(a)} ${f1(b)})">${inner}</g>` }); return g; },
-    cyl(x, y, z, rad, dz, c, top) { const q = m(x, y), [a, b] = iso(q[0], q[1], z), rx = rad * A * 1.36, ry = rx / 2, s = sh(c, .42); parts.push({ x0: q[0] - rad, y0: q[1] - rad, x1: q[0] + rad, y1: q[1] + rad, z0: z, z1: z + dz, s: `<path d="M${f1(a - rx)} ${f1(b - dz)}v${dz}a${f1(rx)} ${f1(ry)} 0 0 0 ${f1(rx * 2)} 0v${-dz}z" fill="${lg(sh(c, 1.08), sh(c, .66), 1, 0)}" stroke="${s}"/><ellipse cx="${f1(a)}" cy="${f1(b - dz)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${top || lg(sh(c, 1.34), sh(c, 1.12))}" stroke="${s}"/>` }); return g; },
+    cyl(x, y, z, rad, dz, c, top) { const q = m(x, y), [a, b] = iso(q[0], q[1], z), rx = rad * A * 1.36, ry = rx / 2, s = sh(c, .42); parts.push({ x0: q[0] - rad, y0: q[1] - rad, x1: q[0] + rad, y1: q[1] + rad, z0: z, z1: z + dz, s: `<path d="M${f1(a - rx)} ${f1(b - dz)}v${dz}a${f1(rx)} ${f1(ry)} 0 0 0 ${f1(rx * 2)} 0v${-dz}z" fill="${lg(sh(c, 1.08), sh(c, .66), 1, 0)}" stroke="${s}"/><ellipse cx="${f1(a)}" cy="${f1(b - dz)}" rx="${f1(rx)}" ry="${f1(ry)}" data-f="t" fill="${top || lg(sh(c, 1.34), sh(c, 1.12))}" stroke="${s}"/>` }); return g; },
     art(x, y, z, inner, rad = .2, h = 40) { const q = m(x, y), [a, b] = iso(q[0], q[1], z); parts.push({ x0: q[0] - rad, y0: q[1] - rad, x1: q[0] + rad, y1: q[1] + rad, z0: z, z1: z + h, s: `<g transform="translate(${f1(a)} ${f1(b)})">${inner}</g>` }); return g; },
     legs(x, y, w, d, h, c, t = .1) { for (const [a, b] of [[0, 0], [w - t, 0], [0, d - t], [w - t, d - t]]) g.box(x + a, y + b, 0, t, t, h, c); return g; },
     shadow(x = .05, y = .05, dx = W - .05, dy = D - .05, o = .2) { const q = m(x, y, dx, dy); under += poly([iso(q[0], q[1]), iso(q[0] + q[2], q[1]), iso(q[0] + q[2], q[1] + q[3]), iso(q[0], q[1] + q[3])], '#000', '', `opacity="${o}"`); return g; },

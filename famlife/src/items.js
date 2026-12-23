@@ -1,37 +1,38 @@
 /* Everything you can own. Prices: treats under 150, something nice 300 to 1,500, dreams above that. */
-import { A, R, K, sh, lg, wrap, pen, f1, fx } from './iso.js';
-const FAB = ['#4f7fc0', '#c9444a', '#4f9a6b', '#e6b04a', '#e884ac', '#8a69c4', '#efe6d6', '#4a4752'], WOOD = ['#a96b3a', '#7d5238', '#d9b382', '#f0ece2', '#4a4752', '#7fb5a6'], BRIGHT = ['#ff8fb8', '#7fcfe8', '#ffd05c', '#8fdb9b', '#b79af0', '#ff9a5c'];
-const DARK = '#3a200f', GOLD = '#e0b03a';
-const sofa = ({ arm = 26, back = 38, tuft, trim, leg } = {}) => (g, c) => {
+import { A, R, K, sh, lg, wrap, pen, f1, fx, defs } from './iso.js';
+import { PATS, TRIMS, MASTER, colorName, widen, start, stop, off, dress, patDef, inkFor } from './style.js';
+export const FAB = ['#4f7fc0', '#c9444a', '#4f9a6b', '#e6b04a', '#e884ac', '#8a69c4', '#efe6d6', '#4a4752'], WOOD = ['#a96b3a', '#7d5238', '#d9b382', '#f0ece2', '#4a4752', '#7fb5a6'], BRIGHT = ['#ff8fb8', '#7fcfe8', '#ffd05c', '#8fdb9b', '#b79af0', '#ff9a5c'];
+export const DARK = '#3a200f', GOLD = '#e0b03a';
+export const sofa = ({ arm = 26, back = 38, tuft, trim, leg } = {}) => (g, c) => {
   const w = g.W; g.shadow(); const z = leg ? 5 : 0; if (leg) g.legs(.12, .1, w - .24, .8, 5, leg);
   g.box(.08, .05, z, w - .16, .26, back, c).box(.08, .31, z, .26, .6, arm, c).box(w - .34, .31, z, .26, .6, arm, c).box(.34, .31, z, w - .68, .58, 13 - z / 2, sh(c, .9));
   const n = Math.max(1, Math.round(w - 1)), q = (w - .68) / n; for (let i = 0; i < n; i++) g.box(.34 + i * q, .31, 13 + z / 2, q, .62, 6, sh(c, 1.14));
   if (trim) g.box(.08, .05, z + back, w - .16, .26, 4, trim).box(.08, .31, z + arm, .26, .6, 3, trim).box(w - .34, .31, z + arm, .26, .6, 3, trim);
   if (tuft) g.front(.34, .31, z + 20, w - .68, Array.from({ length: Math.floor((w - .7) * 4) }, (_, i) => `<circle cx="${6 + i * 10}" cy="${-8 - i % 2 * 5}" r="1.500" fill="${tuft}"/>`).join(''));
 };
-const table = (h = 16, t = .1) => (g, c) => g.shadow(.1, .1, g.W - .15, g.D - .15, .17).legs(.12, .12, g.W - .24, g.D - .24, h, sh(c, .8), t).box(.06, .06, h, g.W - .12, g.D - .12, 4, c);
-const bed = ({ head = 46, foot = 0, sheet = '#f4ead8', post, canopy, knob } = {}) => (g, c, c2) => {
+export const table = (h = 16, t = .1) => (g, c) => g.shadow(.1, .1, g.W - .15, g.D - .15, .17).legs(.12, .12, g.W - .24, g.D - .24, h, sh(c, .8), t).box(.06, .06, h, g.W - .12, g.D - .12, 4, c);
+export const bed = ({ head = 46, foot = 0, sheet = '#f4ead8', post, canopy, knob } = {}) => (g, c, c2) => {
   g.shadow().box(.05, .04, 0, 1.9, .14, head, c).box(.08, .18, 4, 1.84, .77, 14, sheet).box(.25, .26, 18, .66, .5, 7, '#ffffff').box(1.08, .26, 18, .66, .5, 7, '#ffffff').box(.05, .95, 4, 1.9, 1.9, 17, c2);
   if (foot) g.box(.05, 2.87, 0, 1.9, .1, foot, c); if (knob) for (const x of [.12, 1.88]) g.art(x, .11, head, `<circle cy="-5" r="6" fill="${knob}" stroke="${sh(knob, .5)}"/>`, .07, 12);
   if (post) { for (const [x, y] of [[.05, .18], [1.87, .18], [.05, 2.78], [1.87, 2.78]]) g.box(x, y, 0, .08, .08, 112, post); g.box(0, .1, 112, 2, 2.86, 7, canopy); }
 };
-const rug = (pat, round) => (g, c) => { const W = g.W * A, D = g.D * A, m = g.r % 2 ? 'matrix(-1 .5 1 .5 0 0)' : 'matrix(1 .5 -1 .5 0 0)';
+export const rug = (pat, round) => (g, c) => { const W = g.W * A, D = g.D * A, m = g.r % 2 ? 'matrix(-1 .5 1 .5 0 0)' : 'matrix(1 .5 -1 .5 0 0)';
   const b = round ? `<ellipse cx="${W / 2}" cy="${D / 2}" rx="${W / 2 - 3}" ry="${D / 2 - 3}" fill="${c}" stroke="${sh(c, .45)}"/><ellipse cx="${W / 2}" cy="${D / 2}" rx="${W / 2 - 10}" ry="${D / 2 - 10}" fill="none" stroke="#fff3da" stroke-width="3"/>` : R(3, 3, W - 6, D - 6, c, sh(c, .45)) + R(9, 9, W - 18, D - 18, 'none', '#fbe7c2', 3); return `<g transform="${m}">${b}${pat(W, D, c)}</g>`; };
-const each = (W, D, sx, sy, m, f) => { let q = ''; for (let u = m, i = 0; u <= W - m + 1; u += sx, i++) for (let v = m, j = 0; v <= D - m + 1; v += sy, j++) q += f(u, v, i, j); return q; };
+export const each = (W, D, sx, sy, m, f) => { let q = ''; for (let u = m, i = 0; u <= W - m + 1; u += sx, i++) for (let v = m, j = 0; v <= D - m + 1; v += sy, j++) q += f(u, v, i, j); return q; };
 const dia = (W, D, c) => R(16, 16, W - 32, D - 32, sh(c, .84)) + each(W, D, 28, 28, 32, (u, v) => `<path d="M${u} ${v - 6}l6 6-6 6-6-6z" fill="#fbe7c2" opacity=".85"/>`);
-const flower = (u, v, c, s = 1) => `<g transform="translate(${u} ${v}) scale(${s})">${[0, 72, 144, 216, 288].map(a => `<circle r="4.500" cy="-6" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="3.500" fill="#ffd05c"/></g>`;
-const glow = (c, y = -62, r = 40) => `<circle cy="${y}" r="${r}" fill="${c}" opacity=".18"/><circle cy="${y}" r="${r * .6}" fill="${c}" opacity=".16"/>`;
-const leaf = (dx, dy, c) => `<path d="M0-16q${f1(dx * .3)} ${f1(dy * 1.1)} ${dx} ${dy}q${f1(-dx * .2)} ${f1(-dy * .2 + 10)} ${-dx} ${-dy}z" fill="${c}"/>`;
-const pot = c => `<path d="M-12-16h24l-4 16q-8 4-16 0z" fill="${lg(sh(c, 1.1), sh(c, .7), 1, 0)}" stroke="${sh(c, .4)}"/><ellipse cy="-16" rx="12" ry="4.500" fill="${sh(c, 1.2)}" stroke="${sh(c, .4)}"/>`;
-const frame = (w, h, inner, c = '#8a5a30') => R(-3, -h - 3, w + 6, h + 6, c, sh(c, .45)) + inner;
-const shelves = (g, c, x, y, w, h, seed, only) => { let q = '', s = seed; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647, U = w * A, n = Math.round(h / 23); for (let r = 0; r < n; r++) { const top = -h + 4 + r * (h - 4) / n, sp = (h - 4) / n - 4; q += R(4, top, U - 8, sp, sh(c, .5)); let u = 6; while (u < U - 11) { const a = 4 + Math.floor(rn() * 3), b = Math.min(sp - 2, 11 + Math.floor(rn() * 3) * 2); q += R(u, top + sp - b, a, b, (only || ['#d94f52', '#3f6fb5', '#e6b04a', '#3f9a6b', '#f4ead8', '#8a69c4', '#ff8fb8'])[Math.floor(rn() * (only || [0, 0, 0, 0, 0, 0, 0]).length)], K, .5); u += a + .6 + (rn() < .14 ? 8 : 0); } } g.front(x, y, 0, w, q); };
-const turnOf = n => fx.f / n * Math.PI * 2, wv = (n, a, p = 0) => f1(Math.sin(turnOf(n) + p) * a);
-const flame = (c = ['#ff9a3c', '#ffd86a']) => `<g transform="skewX(${[0, -7, 3, 8, -3, 5][fx.f % 6]}) scale(${[1, 1.05, .95, 1, 1.08, .97][fx.f % 6]} ${[1, 1.1, 1.02, .92, 1.06, .95][fx.f % 6]})"><path d="M0 0q-15-4-10-19 3 4 5 5-1-14 8-22 0 9 6 14 2-3 2-6 9 12 1 23-4 6-12 5z" fill="${c[0]}"/><path d="M1-1q-8-3-4-12 2 3 3 3 0-6 4-9 0 6 3 8 3 7-6 10z" fill="${c[1]}"/></g>`;
+export const flower = (u, v, c, s = 1) => `<g transform="translate(${u} ${v}) scale(${s})">${[0, 72, 144, 216, 288].map(a => `<circle r="4.500" cy="-6" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="3.500" fill="#ffd05c"/></g>`;
+export const glow = (c, y = -62, r = 40) => `<circle cy="${y}" r="${r}" fill="${c}" opacity=".18"/><circle cy="${y}" r="${r * .6}" fill="${c}" opacity=".16"/>`;
+export const leaf = (dx, dy, c) => `<path d="M0-16q${f1(dx * .3)} ${f1(dy * 1.1)} ${dx} ${dy}q${f1(-dx * .2)} ${f1(-dy * .2 + 10)} ${-dx} ${-dy}z" fill="${c}"/>`;
+export const pot = c => `<path d="M-12-16h24l-4 16q-8 4-16 0z" fill="${lg(sh(c, 1.1), sh(c, .7), 1, 0)}" stroke="${sh(c, .4)}"/><ellipse cy="-16" rx="12" ry="4.500" fill="${sh(c, 1.2)}" stroke="${sh(c, .4)}"/>`;
+export const frame = (w, h, inner, c = '#8a5a30') => R(-3, -h - 3, w + 6, h + 6, c, sh(c, .45)) + inner;
+export const shelves = (g, c, x, y, w, h, seed, only) => { let q = '', s = seed; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647, U = w * A, n = Math.round(h / 23); for (let r = 0; r < n; r++) { const top = -h + 4 + r * (h - 4) / n, sp = (h - 4) / n - 4; q += R(4, top, U - 8, sp, sh(c, .5)); let u = 6; while (u < U - 11) { const a = 4 + Math.floor(rn() * 3), b = Math.min(sp - 2, 11 + Math.floor(rn() * 3) * 2); q += R(u, top + sp - b, a, b, (only || ['#d94f52', '#3f6fb5', '#e6b04a', '#3f9a6b', '#f4ead8', '#8a69c4', '#ff8fb8'])[Math.floor(rn() * (only || [0, 0, 0, 0, 0, 0, 0]).length)], K, .5); u += a + .6 + (rn() < .14 ? 8 : 0); } } g.front(x, y, 0, w, q); };
+export const turnOf = n => fx.f / n * Math.PI * 2, wv = (n, a, p = 0) => f1(Math.sin(turnOf(n) + p) * a);
+export const flame = (c = ['#ff9a3c', '#ffd86a']) => `<g transform="skewX(${[0, -7, 3, 8, -3, 5][fx.f % 6]}) scale(${[1, 1.05, .95, 1, 1.08, .97][fx.f % 6]} ${[1, 1.1, 1.02, .92, 1.06, .95][fx.f % 6]})"><path d="M0 0q-15-4-10-19 3 4 5 5-1-14 8-22 0 9 6 14 2-3 2-6 9 12 1 23-4 6-12 5z" fill="${c[0]}"/><path d="M1-1q-8-3-4-12 2 3 3 3 0-6 4-9 0 6 3 8 3 7-6 10z" fill="${c[1]}"/></g>`;
 
-export const SETS = { home: 'Everyday', kitchen: 'Kitchen', game: 'Game room', gum: 'Gumdrop Meadow', cocoa: 'Cocoa Caverns', caramel: 'Caramel Canyon', frost: 'Frosted Peaks', sour: 'Sour Citadel', little: 'Little things', pet: 'Pets' };
+export const SETS = { home: 'Everyday', kitchen: 'Kitchen', game: 'Game room', gum: 'Gumdrop Meadow', cocoa: 'Cocoa Caverns', caramel: 'Caramel Canyon', frost: 'Frosted Peaks', sour: 'Sour Citadel', bath: 'Bathroom', yard: 'Yard', kids: 'Kids', holi: 'Holidays', little: 'Little things', pet: 'Pets' };
 const I = {};
-const add = (set, id, n, p, w, d, h, cols, draw, o = {}) => { I[id] = { set, n, p, w, d, h, cols, draw, ...o }; };
-const seat1 = z => ({ seats: [[.75, .62, z]] }), wall = z => ({ kind: 'wall', z }), small = { small: 1 };
+export const add = (set, id, n, p, w, d, h, cols, draw, o = {}) => { I[id] = { set, n, p, w, d, h, cols, draw, ...o }; };
+export const seat1 = z => ({ seats: [[.75, .62, z]] }), wall = z => ({ kind: 'wall', z }), small = { small: 1 };
 
 /* Everyday */
 add('home', 'sofa', 'Comfy sofa', 380, 3, 1, 46, FAB, sofa(), { seats: [[1, .62, 17], [2, .62, 17]] });
@@ -106,7 +107,7 @@ add('sour', 'throne', "Baron's throne", 6500, 1.5, 1, 92, ['#8a4fb8', '#a93a3c',
 add('sour', 'torch', 'Green flame torch', 240, 1, 0, 52, ['#8fe04a', '#ff9a3c', '#c77af0'], (g, c) => `<g transform="translate(20 0)"><g transform="translate(0 -24)">${glow(c, -12, 30)}${flame([c, sh(c, 1.6)])}</g><path d="M-8-26h16l-5 24h-6z" fill="#5a5766" stroke="#23222b"/></g>`, { ...wall(58), fr: [6, 110] });
 add('sour', 'banner', 'Lemon banner', 360, 1, 0, 78, ['#8a4fb8', '#a93a3c', '#3f8a5a', '#33303b'], (g, c) => `<path d="M2-76h36" stroke="${GOLD}" stroke-width="4" stroke-linecap="round"/><path d="M5-74h30v66l-15-11-15 11z" fill="${lg(c, sh(c, .75))}" stroke="${sh(c, .4)}"/><ellipse cx="20" cy="-46" rx="10" ry="8" fill="#ffe04a" stroke="#a9881a"/><path d="M30-46l3 0M10-46l-3 0" stroke="#a9881a" stroke-width="3"/><path d="M16-49q4-3 8 0M16-43h8" stroke="#a9881a" fill="none"/>`, wall(40));
 /* Little things: these also sit on tables */
-const li = (id, n, p, h, cols, art, o) => add('little', id, n, p, .5, .5, h, cols, (g, c) => g.round(.16, .16).art(.25, .25, 0, art(c), .12), { ...small, ...o });
+export const li = (id, n, p, h, cols, art, o) => add('little', id, n, p, .5, .5, h, cols, (g, c) => g.round(.16, .16).art(.25, .25, 0, art(c), .12), { ...small, ...o });
 li('cake', 'Cupcake', 20, 26, BRIGHT, c => `<path d="M-7 2l-3-10h20l-3 10q-7 3-14 0z" fill="#8d5128" stroke="${DARK}"/><path d="M-11-8q11-17 22 0-11 6-22 0z" fill="${c}" stroke="${sh(c, .5)}"/><circle cy="-17" r="2.600" fill="#d94f52"/>`);
 li('candle', 'Candle', 25, 28, ['#fff3da', '#ff9fc2', '#a9dcf2'], c => `${glow('#ffd86a', -20, 16)}<path d="M-5 1v-13h10v13q-5 3-10 0z" fill="${c}" stroke="${sh(c, .55)}"/><path d="M0-12v-3" stroke="${K}"/><path transform="translate(0 -15) skewX(${[0, -9, 5, 9, -5, 7][fx.f % 6]}) translate(0 15)" d="M0-15q-4-4 0-${[9, 10, 8.5, 9.5, 8, 10][fx.f % 6]} 4 5 0 ${[9, 10, 8.5, 9.5, 8, 10][fx.f % 6]}z" fill="#ff9a3c"/>`, { fr: [6, 110] });
 li('vase', 'Flower vase', 45, 40, BRIGHT, c => `<path d="M0-12v-14M0-14l-7-9M0-14l7-9" stroke="#3f8a4a" stroke-width="2"/><g transform="translate(0 -28) scale(.7)">${flower(0, 0, c)}</g><g transform="translate(-8 -23) scale(.55)">${flower(0, 0, '#fff')}</g><g transform="translate(8 -23) scale(.55)">${flower(0, 0, sh(c, 1.4))}</g><path d="M-5-13h10q-3 4 1 8 1 6-6 7-7-1-6-7 4-4 1-8z" fill="#a9dcf2" stroke="#4a7f96"/>`);
@@ -131,7 +132,7 @@ pet('bunny', 'Bunny', 700, ['#f4f1ea', '#c9b08a', '#9a9fae', '#ffc2d8'], (c, o) 
 const wv2 = (o, p) => f1(1.5 + Math.sin((o + p) / 6 * Math.PI * 2) * 2.5);
 pet('penguin', 'Penguin', 2200, ['#3a4a66', '#33303b', '#6a5a9a'], (c, o) => `<ellipse cy="2" rx="15" ry="5" opacity=".2" stroke="none"/><path d="M-11 ${o < 6 ? wv2(o, 0) : 3}h9l-2-5h-6zM2 ${o < 6 ? wv2(o, 3) : 3}h9l-2-5h-6z" fill="#ff9a3c"/><path d="M-15-8q-3-34 15-35 18 1 15 35-2 7-15 7t-15-7z" fill="${lg(sh(c, 1.15), sh(c, .85))}"/><path d="M-9-6q-2-18 9-20 11 2 9 20-9 5-18 0z" fill="#fff"/><path d="M-15-22q-9 6-6 17 6-3 7-8zM15-22q9 6 6 17-6-3-7-8z" fill="${c}"/><circle cx="-5" cy="-31" r="4" fill="#fff"/><circle cx="5" cy="-31" r="4" fill="#fff"/><circle cx="-4.500" cy="-31" r="2" fill="${K}" stroke="none"/><circle cx="4.500" cy="-31" r="2" fill="${K}" stroke="none"/><path d="M-4-27h8l-4 5z" fill="#ff9a3c"/>`);
 pet('dragon', 'Baby dragon', 7500, ['#7fcf6a', '#e0559a', '#5fb8e0', '#8a69c4'], (c, o) => petBase(c, o, `<path d="M-10-10l-5-13 10 8zM10-10l5-13-10 8z" fill="#ffe08a"/>`, `<path d="M15-14q16 4 19-10l-6 2 3-7" fill="none" stroke-width="5" stroke="${sh(c, .85)}"/><path d="M2-24q-2-22 20-26-3 8 1 12-7 0-7 7-7-1-9 7z" fill="${sh(c, 1.4)}"/>`, `<circle cx="-2.500" cy="5" r="1" fill="${K}" stroke="none"/><circle cx="2.500" cy="5" r="1" fill="${K}" stroke="none"/><path d="M-7 8q7 4 14 0" fill="none"/>`, `<path d="M-8-26l4-6 4 6 4-6 4 6" fill="#ffe08a"/>`));
-export const ITEMS = I;
+export const ITEMS = I, PATSN = PATS;
 
 /* walls: name, price, color, accent, pattern. floors: name, price, color, pattern */
 export const WALLS = { mint: ['Mint leaves', 0, '#8fbfa6', '#a9d4bd', 'leaf'], peach: ['Peach dots', 90, '#e8b08f', '#f6d0b4', 'dot'], sky: ['Sky stripes', 90, '#8fb6dc', '#a9cbea', 'stripe'], plum: ['Plum leaves', 120, '#8d76b0', '#a08bc2', 'leaf'], cream: ['Cream dots', 90, '#e6d8bc', '#f6ecd6', 'dot'], brick: ['Red brick', 180, '#b56a55', '#c98672', 'brick'], gum: ['Gumdrop pink', 260, '#f2a5c3', '#ffd0e0', 'dot'], cocoa: ['Cocoa damask', 340, '#7a4a38', '#93604a', 'leaf'], caramel: ['Canyon planks', 340, '#c99058', '#b87d48', 'plank'], frost: ['Frosted stripes', 420, '#a9c4e0', '#e0effa', 'stripe'], sour: ['Citadel stone', 520, '#7a7290', '#8d86a4', 'brick'] };
@@ -139,14 +140,34 @@ export const FLOORS = { oak: ['Oak boards', 0, '#c08a52', 'plank'], dark: ['Dark
 
 /* a key is an item and a color, like sofa_1. These are names from the first version. */
 const OLD = { sofaB: 'sofa_0', sofaR: 'sofa_1', chairG: 'lumpy_0', chairP: 'arm_4', table: 'table_0', round: 'round_0', stool: 'chair_0', bed: 'bed_5', shelf: 'shelf_0', tv: 'tv_0', arcade: 'arcade_0', fridge: 'fridge_0', stove: 'stove_0', desk: 'desk_0', lamp: 'lamp_0', lava: 'lava_0', plant: 'plant_0', throne: 'throne_0', chicken: 'chicken_0', rugR: 'rug_1', rugB: 'rug_0', rugS: 'mat_2', window: 'window_0', picC: 'pic_0', picS: 'sunset_0', clock: 'clock_0' };
-export function norm(k) { k = String(k); if (OLD[k]) return OLD[k]; const [id, c] = k.split('_'), t = I[id]; return t && t.cols[+c] ? k : null; }
+/* the full key is item_color_pattern_trim; plain and classic are left off */
+export const parts = k => { const [id, c, p, t] = String(k).split('_'); return { id, c: +c || 0, p: +p || 0, t: +t || 0 }; };
+export const keyOf = (id, c = 0, p = 0, t = 0) => { if (t && !p && !canTrim(id)) t = 0; if (!canPat(id)) p = 0; return id + '_' + c + (p || t ? '_' + p : '') + (t ? '_' + t : ''); };
+export function norm(k) { k = String(k); if (OLD[k]) return OLD[k]; const m = /^([a-z0-9]+)_(\d+)(?:_(\d+))?(?:_(\d+))?$/i.exec(k); if (!m) return null; const t = I[m[1]], p = +(m[3] || 0), q = +(m[4] || 0); return t && t.cols[+m[2]] && PATS[p] && TRIMS[q] ? keyOf(m[1], +m[2], p, q) : null; }
 export const T = k => I[k.split('_')[0]];
 export const colorOf = k => T(k).cols[+k.split('_')[1]] || T(k).cols[0];
+/* does a pattern or trim actually show on this piece? worked out by drawing it both ways */
+const can = {}, bare = s => { const ids = new Map(); return s.replace(/g\d+/g, m => { if (!ids.has(m)) ids.set(m, 'q' + ids.size); return ids.get(m); }); }, differs = (id, p, t) => { const f = fx.f, a = bare(itemSprite(id + '_0', 0).svg), b = bare(itemSprite(id + '_0_' + p + '_' + t, 0).svg); fx.f = f; return a !== b; };
+export const canPat = id => { const c = can[id] = can[id] || {}; return c.p ?? (c.p = I[id].kind !== 'pet' && !I[id].plain && differs(id, 1, 0)); };
+export const canTrim = id => { const c = can[id] = can[id] || {}; return c.t ?? (c.t = I[id].kind !== 'pet' && !I[id].plain && differs(id, 0, 2)); };
+/* how many different pieces the catalog holds, and the nth style of one item */
+export const styles = id => { const n = I[id].cols.length, P = canPat(id) ? PATS.length : 1, Q = TRIMS.length; return canTrim(id) ? n * P * Q : n * (1 + (P - 1) * Q); };
+export const nthStyle = (id, n) => { const c = I[id].cols.length, P = canPat(id) ? PATS.length : 1, Q = TRIMS.length; if (canTrim(id)) return keyOf(id, n % c, Math.floor(n / c) % P, Math.floor(n / c / P) % Q); if (n < c) return keyOf(id, n); n -= c; return keyOf(id, n % c, 1 + Math.floor(n / c) % (P - 1), Math.floor(n / c / (P - 1)) % Q); };
+export const priceOf = k => { const { p, t } = parts(k), b = T(k).p, up = (p ? [.0, .1, .2, .35][PATS[p][1]] : 0) + (t ? .1 : 0); return up ? Math.max(b + 5, Math.round(b * (1 + up) / 5) * 5) : b; };
+export const nameOfItem = k => { const { p } = parts(k); return p ? PATS[p][0] + ' ' + T(k).n.toLowerCase() : T(k).n; };
+export const styleOf = k => { const { p, t } = parts(k); return T(k).cols.length > 1 ? colorName(colorOf(k)) + (t ? `, ${TRIMS[t][0].toLowerCase()} trim` : '') : t ? TRIMS[t][0] + ' trim' : ''; };
 export function itemSprite(k, r, f = 0, half) {
-  const t = T(k), c = colorOf(k); fx.f = f;
-  if (t.kind === 'wall') { const w = t.w * A; return wrap(`<g transform="${r % 2 ? `matrix(1 -.5 0 1 0 ${w / 2})` : 'matrix(1 .5 0 1 0 0)'}">${t.draw(null, c)}</g>`, -14, -t.h - 14, w + 28, t.h + w / 2 + 46); }
+  const t = T(k), c = colorOf(k), { p, t: q } = parts(k), dr = t.kind !== 'pet' && (p || q); fx.f = f; if (dr) start(c, q); const fin = s => { if (!dr) return s; s = dress(stop(s), p, c, q, t.kind === 'rug' ? 1.7 : t.small ? .72 : 1); off(); return s; };
+  if (t.kind === 'wall') { const w = t.w * A; return wrap(`<g transform="${r % 2 ? `matrix(1 -.5 0 1 0 ${w / 2})` : 'matrix(1 .5 0 1 0 0)'}">${fin(t.draw(null, c))}</g>`, -14, -t.h - 14, w + 28, t.h + w / 2 + 46); }
   const g = pen(r, t.w, t.d), out = t.draw(g, c), w = r % 2 ? t.d : t.w, d = r % 2 ? t.w : t.d;
-  return wrap(t.kind === 'rug' ? out : g.done(half, t.seats), -d * A - 26, -t.h - 14, (w + d) * A + 52, (w + d) * A / 2 + t.h + 34);
+  return wrap(fin(t.kind === 'rug' ? out : g.done(half, t.seats)), -d * A - 26, -t.h - 14, (w + d) * A + 52, (w + d) * A / 2 + t.h + 34);
 }
-const thumbs = new Map(); export function thumb(k) { if (!thumbs.has(k)) { const t = T(k); let v = itemSprite(k, 0).svg; if (t.small) v = v.replace(/viewBox="[^"]*"/, `viewBox="-30 ${2 - t.h} 60 ${t.h + 20}"`); thumbs.set(k, v); } return thumbs.get(k); }
-export function petSprite(k, o) { const c = colorOf(k); return wrap(petArt(k.split('_')[0], c, o), -46, -72, 92, 84); }
+/* a little square of a pattern, for picking */
+export function patChip(p, c, t) { return p ? (() => { const f = patDef(p, inkFor(c, t), 'f', 1.25); return wrap(`<rect width="40" height="40" fill="${c}"/><rect width="40" height="40" fill="${f}"/>`, 0, 0, 40, 40).svg; })() : wrap(`<rect width="40" height="40" fill="${c}"/>`, 0, 0, 40, 40).svg; }
+/* wallpaper and carpet can be any color and pattern too: x_color_pattern_ink */
+const madeOf = (k, what) => { const m = /^x_(\d+)_(\d+)_(\d+)$/.exec(k || ''); if (!m || !MASTER[+m[1]] || !PATS[+m[2]] || !TRIMS[+m[3]]) return null; const [n, c] = MASTER[+m[1]], p = +m[2]; return [`${n} ${p ? PATS[p][0].toLowerCase() + ' ' : ''}${what}`, p ? 160 + PATS[p][1] * 40 : 120, c, inkFor(c, +m[3]), 'made', p]; };
+export const wallOf = k => WALLS[k] || madeOf(k, 'wallpaper') || WALLS.mint, floorOf = k => FLOORS[k] || (m => m && [m[0], m[1] + 40, m[2], 'made', m[3], m[5]])(madeOf(k, 'carpet')) || FLOORS.oak;
+export const papers = MASTER.length * (1 + (PATS.length - 1) * TRIMS.length);
+export function widenAll() { for (const id in I) { const t = I[id]; if (t.kind !== 'pet' && t.cols.length > 1) t.cols = widen(t.cols, 40); } }
+const thumbs = new Map(); export function thumb(k) { if (!thumbs.has(k)) { if (thumbs.size > 900) thumbs.clear(); const t = T(k); let v = itemSprite(k, 0).svg; if (t.small) v = v.replace(/viewBox="[^"]*"/, `viewBox="-30 ${2 - t.h} 60 ${t.h + 20}"`); thumbs.set(k, v); } return thumbs.get(k); }
+export function petSprite(k, o) { const c = colorOf(k); return wrap(petArt(k.split('_')[0], c, o), -52, -76, 104, 90); }

@@ -1,25 +1,31 @@
 /* The places: rooms you decorate, and Main Street. */
 import { A, WALL, K, iso, sh, lg, poly, R, wrap, f1, pen } from './iso.js';
-import { WALLS, FLOORS } from './items.js';
+import { wallOf, floorOf } from './items.js';
+import { patDef, MASTER } from './style.js';
 export const ROOMS = {
   main: { n: 'Living room', W: 12, D: 12, p: 0, wall: 'mint', floor: 'oak' },
   bed: { n: 'Bedroom', W: 10, D: 9, p: 1500, wall: 'sky', floor: 'white', d: 'A quiet spot for that dream bed.' },
   den: { n: 'Den', W: 13, D: 10, p: 3800, wall: 'plum', floor: 'dark', d: 'Big enough for a pool table and a dance floor.' },
+  kit: { n: 'Kitchen', W: 10, D: 9, p: 1800, wall: 'cream', floor: 'check', d: 'Room for an island and a big family table.' },
+  bath: { n: 'Bathroom', W: 8, D: 7, p: 1200, wall: 'frost', floor: 'tile', d: 'Bubble baths and rubber ducks.' },
+  play: { n: 'Playroom', W: 12, D: 10, p: 2600, wall: 'gum', floor: 'pink', d: 'Tents, trains and a ball pit.' },
+  base: { n: 'Basement', W: 14, D: 11, p: 5200, wall: 'sour', floor: 'sour', d: 'The biggest room there is. An arcade, maybe?' },
+  yard: { n: 'Backyard', W: 14, D: 12, p: 4500, out: 1, wall: 'caramel', floor: 'grass', d: 'Grass, a fence and open sky.' },
   deck: { n: 'Rooftop deck', W: 11, D: 9, p: 7000, out: 1, wall: 'brick', floor: 'deck', d: 'Open air, with the city all lit up.' }
 };
 export const STREET = { n: 'Main Street', W: 23, D: 11, street: 1 };
 const onY = (x, z, i) => { const [a, b] = iso(x, 0, z); return `<g transform="matrix(1 .5 0 1 ${f1(a)} ${f1(b)})">${i}</g>`; };
 const onF = (x, y, i) => { const [a, b] = iso(x, y); return `<g transform="matrix(1 .5 -1 .5 ${f1(a)} ${f1(b)})">${i}</g>`; };
-const door = R(0, -92, 50, 92, '#fff8ea', '#8b7a66') + R(5, -87, 40, 87, 'DOOR', '#6a5a4a') + R(11, -80, 28, 32, 'none', '#0004') + R(11, -42, 28, 34, 'none', '#0004') + '<circle cx="40" cy="-44" r="2.400" fill="#e0b03a"/>';
 function floorArt(fk, W, D) {
-  const [, , fl, pt] = FLOORS[fk] || FLOORS.oak, w = W * A, d = D * A; let q = '', s = 11; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const [, , fl, pt, mi, mp] = floorOf(fk), w = W * A, d = D * A; let q = '', s = 11; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647;
   if (pt === 'plank') for (let i = 0; i < d; i += 16) { for (let k = 0; k < 2; k++) q += R(Math.floor(rn() * (w - 90)), i, 40 + Math.floor(rn() * 50), 16, sh(fl, rn() < .5 ? .88 : 1.14), '', 1, 'opacity=".35" stroke="none"'); q += `<path d="M0 ${i}H${w}"/>`; for (let j = 10 + rn() * 80; j < w; j += 70 + rn() * 70) q += `<path d="M${f1(j)} ${i}v${Math.min(16, d - i)}"/>`; }
   else if (pt === 'grass') for (let i = 0; i < 260; i++) { const x = f1(8 + rn() * (w - 16)), y = f1(8 + rn() * (d - 16)); q += i % 13 ? `<path d="M${x} ${y}l-3-4M${x} ${y}l1-5" stroke="${sh(fl, .78)}"/>` : `<circle cx="${x}" cy="${y}" r="3" fill="#fff" stroke="none"/><circle cx="${x}" cy="${y}" r="1.200" fill="#ffd05c" stroke="none"/>`; }
+  else if (pt === 'made') q = mp ? `<rect width="${w}" height="${d}" fill="${patDef(mp, mi, 'f', 2)}" stroke="none" opacity=".75"/>` : '';
   else for (let i = 0; i < W; i++) for (let j = 0; j < D; j++) q += pt.startsWith('check') ? ((i + j) % 2 ? R(i * A, j * A, A, A, pt.slice(6)) : '') : R(i * A, j * A, A, A, sh(fl, .94 + rn() * .1));
   return poly([iso(0, 0), iso(W, 0), iso(W, D), iso(0, D)], lg(sh(fl, .9), sh(fl, 1.12))) + `<g transform="matrix(1 .5 -1 .5 0 0)" stroke="${sh(fl, pt === 'tile' ? .72 : .6)}" stroke-opacity="${pt === 'grass' ? 1 : .6}" fill="none" clip-path="url(#fl)">${q}</g><clipPath id="fl"><rect width="${w}" height="${d}"/></clipPath>`;
 }
 function wallArt(wk, L) {
-  const [, , c, a, pt] = WALLS[wk] || WALLS.mint; let m = '';
+  const [, , c, a, pt, mp] = wallOf(wk); let m = ''; if (pt === 'made') return mp ? `<rect y="${-WALL}" width="${L}" height="${WALL}" fill="${patDef(mp, a, 'f', 1.7)}" opacity=".6"/>` : '';
   if (pt === 'leaf') for (let j = 0; j < 4; j++) for (let u = 20 + (j % 2) * 20; u < L; u += 40) m += `<path d="M${u} ${-14 - j * 28}q6-8 0-16q-6 8 0 16z"/>`;
   if (pt === 'dot') for (let j = 0; j < 5; j++) for (let u = 14 + (j % 2) * 14; u < L; u += 28) m += `<circle cx="${u}" cy="${-20 - j * 23}" r="4"/>`;
   if (pt === 'stripe') for (let u = 0; u < L; u += 32) m += R(u, -WALL, 16, WALL, a);
@@ -27,16 +33,32 @@ function wallArt(wk, L) {
   if (pt === 'brick') for (let j = 0; j < 9; j++) for (let u = -(j % 2) * 15; u < L; u += 30) { const x = Math.max(0, u + 1), e = Math.min(L, u + 28.500); if (e > x) m += R(x, -WALL + j * 15 + 1, e - x, 13, a); }
   return `<g fill="${a}" opacity=".62">${m}</g>`;
 }
-export function roomSprite(id, wk, fk) {
-  const { W, D, out } = ROOMS[id], c = (WALLS[wk] || WALLS.mint)[2], p0 = iso(0, 0), pl = iso(0, D), pr = iso(W, 0), up = (p, h) => [p[0], p[1] - h], tr = '#f4ead8', ts = sh(tr, .5);
+/* the parts of a room you can swap: baseboards, doors and what is outside */
+export const TRIM = { slim: ['Simple', 0], none: ['No trim', 0], tall: ['Tall baseboard', 60], panel: ['Paneling', 220], crown: ['Grand molding', 320] };
+export const DOORS = { panel: ['Classic', 0], glass: ['Glass panes', 120], barn: ['Barn door', 180], arch: ['Arched', 260], moon: ['Moon door', 340], candy: ['Candy door', 420], castle: ['Castle gate', 600], beads: ['Bead curtain', 150] };
+const doorArt = (s, c) => { const e = sh(c, .45), f = lg(sh(c, 1.18), sh(c, .9)), fr = R(0, -92, 50, 92, '#fff8ea', '#8b7a66'), kn = '<circle cx="40" cy="-44" r="2.400" fill="#e0b03a"/>'; return {
+  panel: fr + R(5, -87, 40, 87, f, e) + R(11, -80, 28, 32, 'none', '#0004') + R(11, -42, 28, 34, 'none', '#0004') + kn,
+  glass: fr + R(5, -87, 40, 87, f, e) + [0, 1, 2, 3].map(i => R(10, -82 + i * 19, 13.5, 16, lg('#dff5ff', '#8fc6de'), e) + R(26.5, -82 + i * 19, 13.5, 16, lg('#dff5ff', '#8fc6de'), e)).join('') + kn,
+  barn: fr + R(5, -87, 40, 87, f, e) + [15, 25, 35].map(x => `<path d="M${x}-87v87" stroke="${e}"/>`).join('') + `<path d="M5-84h40M5-4h40M7-6L43-82" stroke="${sh(c, .7)}" stroke-width="5"/><path d="M-4-94h60" stroke="#33303b" stroke-width="3.500"/>` + kn,
+  arch: '<path d="M0 0v-66q0-28 25-28t25 28V0z" fill="#fff8ea" stroke="#8b7a66"/>' + `<path d="M5 0v-64q0-24 20-24t20 24V0z" fill="${f}" stroke="${e}"/><path d="M12-62q2-18 13-18t13 18z" fill="#cfeaf6" stroke="${e}"/><path d="M25-80v18" stroke="${e}"/>` + R(12, -54, 26, 44, 'none', '#0004') + kn,
+  moon: fr + R(5, -87, 40, 87, f, e) + '<path d="M29-78q-14 1-13 14t15 13q-9-5-8-13.500T29-78z" fill="#ffe08a" stroke="#a9781a"/><path d="M34-64l1.500 3 3.300.4-2.400 2.200.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.200 3.300-.4zM18-34l1.500 3 3.300.4-2.400 2.200.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.200 3.300-.4zM32-22l1 2 2 .3-1.500 1.500.4 2-1.900-1-1.900 1 .4-2-1.500-1.500 2-.3z" fill="#ffe08a"/>' + kn,
+  candy: R(0, -92, 50, 92, '#fff', e) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M0 ${-86 + i * 12}l5-5v7l-5 5zM45 ${-91 + i * 12}l5 5v7l-5-5z" fill="#ff6f9f"/>`).join('') + R(5, -87, 40, 87, f, e) + `<circle cx="25" cy="-60" r="13" fill="#fff" stroke="${e}"/><path d="M25-60q5-5 8 1 0 8-8 8-10-1-10-10 1-10 11-11" fill="none" stroke="#ff6f9f" stroke-width="3.500"/><circle cx="16" cy="-26" r="4" fill="#ffd05c"/><circle cx="26" cy="-20" r="4" fill="#7fcfe8"/><circle cx="34" cy="-30" r="4" fill="#8fdb9b"/>` + kn,
+  castle: '<path d="M-3 0v-70q0-26 28-26t28 26V0z" fill="#8d86a4" stroke="#4a4560"/>' + `<path d="M5 0v-66q0-22 20-22t20 22V0z" fill="${f}" stroke="${e}"/><path d="M25-88V0M14-85V0M36-85V0" stroke="${e}"/><path d="M5-62h40M5-20h40" stroke="#54515f" stroke-width="5"/><circle cx="30" cy="-42" r="4" fill="none" stroke="#e0b03a" stroke-width="2"/>`,
+  beads: fr + R(5, -87, 40, 87, '#3a2f4a', '#15111f') + [8, 13, 18, 23, 28, 33, 38, 42].map((x, i) => `<path d="M${x}-86v${78 + i % 3 * 3}" stroke="${i % 2 ? c : sh(c, 1.5)}" stroke-width="3.400" stroke-dasharray=".1 4.600" stroke-linecap="round"/>`).join('') }[s]; };
+export const doorPic = (s, c) => wrap(doorArt(s, c), -8, -102, 66, 108).svg;
+export const VIEWS = { night: ['Night sky', 0, '#2a2140', '#15111f', 'star'], day: ['Blue sky', 0, '#6fb8ea', '#cfeaf8', 'cloud'], dusk: ['Sunset', 150, '#ff9a6a', '#7a4a9c', 'cloud', '#ffd9c0'], snow: ['Snowfall', 300, '#4a5f8a', '#a9bcd8', 'snow'], candy: ['Cotton candy sky', 450, '#ffb3d6', '#b7c9ff', 'cloud', '#fff0f8'], fly: ['Firefly woods', 500, '#1f3f3a', '#0f1f20', 'fly'], sea: ['Under the sea', 700, '#1f7a9a', '#0f3f6a', 'bub'], space: ['Outer space', 900, '#1a1440', '#050310', 'space'], aurora: ['Northern lights', 1200, '#0f2a4a', '#08101f', 'aurora'] };
+export const partOf = (k, set, d) => { const m = /^([a-z]+)_(\d+)$/.exec(k || ''); return m && set[m[1]] && MASTER[+m[2]] ? [m[1], MASTER[+m[2]][1]] : [d, null]; };
+export function roomSprite(id, h = {}, W = ROOMS[id].W, D = ROOMS[id].D) {
+  const { out } = ROOMS[id], wk = h.wall, fk = h.floor, w2 = h.wall2 || wk, [ts_, tc_] = partOf(h.trim, TRIM, 'slim'), [ds, dc] = partOf(h.door, DOORS, 'panel'), c = wallOf(wk)[2], cR = wallOf(w2)[2], p0 = iso(0, 0), pl = iso(0, D), pr = iso(W, 0), up = (p, h) => [p[0], p[1] - h], tr = tc_ || '#f4ead8', tr2 = tc_ ? sh(tc_, 1.12) : '#fff8ea', ts = sh(tr, .5);
   const onL = i => `<g transform="matrix(1 -.5 0 1 ${pl[0]} ${pl[1]})">${i}</g>`, H = out ? 46 : WALL; let d = '';
-  if (out) { let s = 9; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const x = pl[0] + (pr[0] - pl[0]) * i / 25, y = Math.abs(x) / 2 - 20, h = 60 + rn() * 90, w = 38; d += R(x - w / 2, y - h, w, h + 40, ['#3d3560', '#4a3f72', '#352e55'][i % 3]); for (let k = 0; k < 9; k++) if (rn() < .55) d += R(x - 13 + (k % 3) * 10, y - h + 8 + Math.floor(k / 3) * 14, 5, 7, rn() < .7 ? '#ffe08a' : '#ff9fc2'); } }
-  d += poly([pl, p0, up(p0, H), up(pl, H)], lg(sh(c, .82), sh(c, 1.02), 1, 0), sh(c, .4)) + poly([p0, pr, up(pr, H), up(p0, H)], lg(sh(c, 1.12), sh(c, .94), 1, 0), sh(c, .4));
-  const clip = (n, L) => `<clipPath id="c${n}"><rect y="${-H}" width="${L}" height="${H}"/></clipPath>`; d += clip(1, D * A) + clip(2, W * A) + onL(`<g clip-path="url(#c1)">${wallArt(wk, D * A)}</g>`) + onY(0, 0, `<g clip-path="url(#c2)">${wallArt(wk, W * A)}</g>`);
+  if (out && id === 'yard') { let s = 5; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 18; i++) { const x = pl[0] + (pr[0] - pl[0]) * i / 17, y = Math.abs(x) / 2 - 34, k = 30 + rn() * 16; d += `<path d="M${f1(x - 3)} ${f1(y + 40)}v-50h6v50z" fill="#7a5030"/><circle cx="${f1(x)}" cy="${f1(y - k * .6)}" r="${f1(k)}" fill="${['#4f9a56', '#5fae64', '#458a4c'][i % 3]}" stroke="#2f6a38"/><circle cx="${f1(x - k * .3)}" cy="${f1(y - k * .9)}" r="${f1(k * .3)}" fill="#fff" opacity=".14"/>`; } }
+  else if (out) { let s = 9; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const x = pl[0] + (pr[0] - pl[0]) * i / 25, y = Math.abs(x) / 2 - 20, h = 60 + rn() * 90, w = 38; d += R(x - w / 2, y - h, w, h + 40, ['#3d3560', '#4a3f72', '#352e55'][i % 3]); for (let k = 0; k < 9; k++) if (rn() < .55) d += R(x - 13 + (k % 3) * 10, y - h + 8 + Math.floor(k / 3) * 14, 5, 7, rn() < .7 ? '#ffe08a' : '#ff9fc2'); } }
+  d += poly([pl, p0, up(p0, H), up(pl, H)], lg(sh(c, .82), sh(c, 1.02), 1, 0), sh(c, .4)) + poly([p0, pr, up(pr, H), up(p0, H)], lg(sh(cR, 1.12), sh(cR, .94), 1, 0), sh(cR, .4));
+  const clip = (n, L) => `<clipPath id="c${n}"><rect y="${-H}" width="${L}" height="${H}"/></clipPath>`; d += clip(1, D * A) + clip(2, W * A) + onL(`<g clip-path="url(#c1)">${wallArt(wk, D * A)}</g>`) + onY(0, 0, `<g clip-path="url(#c2)">${wallArt(w2, W * A)}</g>`);
   d += floorArt(fk, W, D);
-  if (out) { d += onL(R(0, -H, D * A, 7, tr, ts)) + onY(0, 0, R(0, -H, W * A, 7, '#fff8ea', ts)); d += poly([up(p0, 0), iso(3, 0), up(iso(3, 0), WALL), up(p0, WALL)], lg(sh(c, 1.1), sh(c, .92)), sh(c, .4)) + `<clipPath id="c3"><rect y="${-WALL}" width="120" height="${WALL}"/></clipPath>` + onY(0, 0, `<g clip-path="url(#c3)">${wallArt(wk, 120)}</g>` + R(0, -WALL, 120, 7, '#fff8ea', ts)); }
-  else d += onL(R(0, -11, D * A, 11, tr, ts) + R(0, -WALL, D * A, 7, tr, ts)) + onY(0, 0, R(0, -11, W * A, 11, '#fff8ea', ts) + R(0, -WALL, W * A, 7, '#fff8ea', ts));
-  d += onY(0, 0, `<g transform="translate(35 0)">${door.replace('DOOR', lg('#ffffff', '#dcd8d2'))}</g>`);
+  if (out) { d += onL(R(0, -H, D * A, 7, tr, ts)) + onY(0, 0, R(0, -H, W * A, 7, '#fff8ea', ts)); d += poly([up(p0, 0), iso(3, 0), up(iso(3, 0), WALL), up(p0, WALL)], lg(sh(c, 1.1), sh(c, .92)), sh(c, .4)) + `<clipPath id="c3"><rect y="${-WALL}" width="120" height="${WALL}"/></clipPath>` + onY(0, 0, `<g clip-path="url(#c3)">${wallArt(w2, 120)}</g>` + R(0, -WALL, 120, 7, '#fff8ea', ts)); }
+  else { const edge = (L, q) => { if (ts_ === 'none') return ''; const bh = ts_ === 'tall' ? 20 : ts_ === 'panel' ? 48 : ts_ === 'crown' ? 16 : 11, ch = ts_ === 'crown' ? 16 : 7; let s = R(0, -bh, L, bh, q, ts); if (ts_ === 'tall') s += `<path d="M0-15h${L}" stroke="${ts}" opacity=".5"/>`; if (ts_ === 'panel') { s += R(0, -50, L, 5, sh(q, 1.1), ts) + `<path d="M0-8h${L}" stroke="${ts}" opacity=".6"/>`; for (let u = 6; u < L - 24; u += 40) s += R(u, -40, 28, 26, sh(q, 1.08), sh(q, .72)); } s += R(0, -WALL, L, ch, q, ts); if (ts_ === 'crown') { s += R(0, -WALL + ch, L, 4, sh(q, .9), ts); for (let u = 4; u < L; u += 12) s += R(u, -WALL + 5, 6, 7, sh(q, .86), ''); s += `<path d="M0-11h${L}" stroke="${ts}" opacity=".6"/>`; } return s; }; d += onL(edge(D * A, tr)) + onY(0, 0, edge(W * A, tr2)); }
+  d += onY(0, 0, `<g transform="translate(35 0)">${doorArt(ds, dc || '#f4f1ec')}</g>`);
   return wrap(d, pl[0] - 30, -WALL - 60, pr[0] - pl[0] + 60, (W + D) * A / 2 + WALL + 66);
 }
 
