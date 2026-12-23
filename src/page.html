@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Famville</title><style>
+@font-face{font-family:Baloo;font-weight:700;src:url(data:font/woff2;base64,__FONT__) format("woff2")}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:#3a2634;font:16px/1.4 Baloo,ui-rounded,system-ui,sans-serif;font-weight:700;background:linear-gradient(#35557c,#e79a7c 420px,#f6cf9b 640px,#6f9a5b 640px) no-repeat #6f9a5b;padding:20px 16px 40px}
+main{max-width:460px;margin:auto}h1{margin:8px 0 0;font-size:52px;line-height:1;color:#fff3da;text-align:center;text-shadow:0 4px 0 #2b3f5e}
+.sub{margin:4px 0 20px;text-align:center;color:#fff3da}
+.card{background:#fff3da;border-radius:18px;padding:18px;box-shadow:0 5px 0 #4a314240}
+label{display:block;margin-bottom:12px}input{width:100%;margin-top:4px;padding:12px;font:inherit;font-size:17px;color:inherit;background:#fff;border:2px solid #b99a86;border-radius:10px}
+.main{width:100%;padding:13px;font:inherit;font-size:19px;color:#fff;background:#b23a2b;border:0;border-radius:12px}.main:disabled{opacity:.6}
+:focus-visible{outline:3px solid #35557c;outline-offset:2px}#err{color:#a3261a;margin:12px 0 0}#err:empty{display:none}
+h2{margin:0 0 14px;font-size:26px;line-height:1.15;text-align:center;color:#fff3da;text-shadow:0 2px 0 #2b3f5e}
+#street{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.house{font:inherit;color:inherit;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:stretch}.house svg{display:block;width:100%}
+.house strong,.house small{background:#fff3da;text-align:center;padding:0 6px}.house strong{border-radius:10px 10px 0 0;padding-top:6px;font-size:18px;line-height:1.2;overflow-wrap:anywhere}.house small{border-radius:0 0 10px 10px;padding-bottom:7px;font-size:13px;flex:1}
+.win{fill:#5b6480}.lit .win{fill:#ffdf6b;filter:drop-shadow(0 0 5px #ffdf6b)}.house:not(:disabled):active{transform:translateY(2px)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;padding:5px 0}li::before{content:"…";flex:0 0 24px;height:24px;border-radius:50%;text-align:center;line-height:24px;color:#fff;background:#8b7683}
+li[data-state=ok]::before{content:"✓";background:#3c7a4c}li[data-state=bad]::before{content:"!";background:#b23a2b}
+#out{display:block;margin:18px auto 0;padding:10px 18px;font:inherit;color:#3a2634;background:#fff3da;border:0;border-radius:10px}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:428px;margin:auto;padding:14px;text-align:center;font-size:18px;color:#fff3da;background:#3a2634;border-radius:14px;opacity:0;transform:translateY(20px);transition:.2s;pointer-events:none}#toast.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head><body><main><h1>Famville</h1><p class="sub">Connection test</p>
+<section id="signin" class="card"><form id="form"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button id="go" class="main">Sign in</button><p id="err" role="alert"></p></form></section>
+<section id="town" hidden><h2 id="hello"></h2><div id="street"></div><ul class="card"><li id="c1"><span></span></li><li id="c2"><span></span></li><li id="c3"><span></span></li><li id="c4"><span></span></li></ul><button id="out">Sign out</button></section>
+</main><div id="toast" role="status"></div><script>__JS__</script></body></html>
