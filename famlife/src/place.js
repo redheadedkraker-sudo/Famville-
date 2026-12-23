@@ -45,6 +45,8 @@ const doorArt = (s, c) => { const e = sh(c, .45), f = lg(sh(c, 1.18), sh(c, .9))
   candy: R(0, -92, 50, 92, '#fff', e) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M0 ${-86 + i * 12}l5-5v7l-5 5zM45 ${-91 + i * 12}l5 5v7l-5-5z" fill="#ff6f9f"/>`).join('') + R(5, -87, 40, 87, f, e) + `<circle cx="25" cy="-60" r="13" fill="#fff" stroke="${e}"/><path d="M25-60q5-5 8 1 0 8-8 8-10-1-10-10 1-10 11-11" fill="none" stroke="#ff6f9f" stroke-width="3.500"/><circle cx="16" cy="-26" r="4" fill="#ffd05c"/><circle cx="26" cy="-20" r="4" fill="#7fcfe8"/><circle cx="34" cy="-30" r="4" fill="#8fdb9b"/>` + kn,
   castle: '<path d="M-3 0v-70q0-26 28-26t28 26V0z" fill="#8d86a4" stroke="#4a4560"/>' + `<path d="M5 0v-66q0-22 20-22t20 22V0z" fill="${f}" stroke="${e}"/><path d="M25-88V0M14-85V0M36-85V0" stroke="${e}"/><path d="M5-62h40M5-20h40" stroke="#54515f" stroke-width="5"/><circle cx="30" cy="-42" r="4" fill="none" stroke="#e0b03a" stroke-width="2"/>`,
   beads: fr + R(5, -87, 40, 87, '#3a2f4a', '#15111f') + [8, 13, 18, 23, 28, 33, 38, 42].map((x, i) => `<path d="M${x}-86v${78 + i % 3 * 3}" stroke="${i % 2 ? c : sh(c, 1.5)}" stroke-width="3.400" stroke-dasharray=".1 4.600" stroke-linecap="round"/>`).join('') }[s]; };
+/* where the door is: which wall (0 right, 1 left) and how far along it */
+export const doorAt = s => { const m = /^([01])_([\d.]+)$/.exec(s || ''); return m ? { w: +m[1], x: Math.min(17, +m[2]) } : { w: 0, x: .875 }; };
 export const doorPic = (s, c) => wrap(doorArt(s, c), -8, -102, 66, 108).svg;
 export const VIEWS = { night: ['Night sky', 0, '#2a2140', '#15111f', 'star'], day: ['Blue sky', 0, '#6fb8ea', '#cfeaf8', 'cloud'], dusk: ['Sunset', 150, '#ff9a6a', '#7a4a9c', 'cloud', '#ffd9c0'], snow: ['Snowfall', 300, '#4a5f8a', '#a9bcd8', 'snow'], candy: ['Cotton candy sky', 450, '#ffb3d6', '#b7c9ff', 'cloud', '#fff0f8'], fly: ['Firefly woods', 500, '#1f3f3a', '#0f1f20', 'fly'], sea: ['Under the sea', 700, '#1f7a9a', '#0f3f6a', 'bub'], space: ['Outer space', 900, '#1a1440', '#050310', 'space'], aurora: ['Northern lights', 1200, '#0f2a4a', '#08101f', 'aurora'] };
 export const partOf = (k, set, d) => { const m = /^([a-z]+)_(\d+)$/.exec(k || ''); return m && set[m[1]] && MASTER[+m[2]] ? [m[1], MASTER[+m[2]][1]] : [d, null]; };
@@ -58,7 +60,7 @@ export function roomSprite(id, h = {}, W = ROOMS[id].W, D = ROOMS[id].D) {
   d += floorArt(fk, W, D);
   if (out) { d += onL(R(0, -H, D * A, 7, tr, ts)) + onY(0, 0, R(0, -H, W * A, 7, '#fff8ea', ts)); d += poly([up(p0, 0), iso(3, 0), up(iso(3, 0), WALL), up(p0, WALL)], lg(sh(c, 1.1), sh(c, .92)), sh(c, .4)) + `<clipPath id="c3"><rect y="${-WALL}" width="120" height="${WALL}"/></clipPath>` + onY(0, 0, `<g clip-path="url(#c3)">${wallArt(w2, 120)}</g>` + R(0, -WALL, 120, 7, '#fff8ea', ts)); }
   else { const edge = (L, q) => { if (ts_ === 'none') return ''; const bh = ts_ === 'tall' ? 20 : ts_ === 'panel' ? 48 : ts_ === 'crown' ? 16 : 11, ch = ts_ === 'crown' ? 16 : 7; let s = R(0, -bh, L, bh, q, ts); if (ts_ === 'tall') s += `<path d="M0-15h${L}" stroke="${ts}" opacity=".5"/>`; if (ts_ === 'panel') { s += R(0, -50, L, 5, sh(q, 1.1), ts) + `<path d="M0-8h${L}" stroke="${ts}" opacity=".6"/>`; for (let u = 6; u < L - 24; u += 40) s += R(u, -40, 28, 26, sh(q, 1.08), sh(q, .72)); } s += R(0, -WALL, L, ch, q, ts); if (ts_ === 'crown') { s += R(0, -WALL + ch, L, 4, sh(q, .9), ts); for (let u = 4; u < L; u += 12) s += R(u, -WALL + 5, 6, 7, sh(q, .86), ''); s += `<path d="M0-11h${L}" stroke="${ts}" opacity=".6"/>`; } return s; }; d += onL(edge(D * A, tr)) + onY(0, 0, edge(W * A, tr2)); }
-  d += onY(0, 0, `<g transform="translate(35 0)">${doorArt(ds, dc || '#f4f1ec')}</g>`);
+  const dp = out ? { w: 0, x: .875 } : doorAt(h.dp), da = doorArt(ds, dc || '#f4f1ec'); d += dp.w ? onL(`<g transform="translate(${f1((D - dp.x - 1.25) * A)} 0)">${da}</g>`) : onY(0, 0, `<g transform="translate(${f1(dp.x * A)} 0)">${da}</g>`);
   return wrap(d, pl[0] - 30, -WALL - 60, pr[0] - pl[0] + 60, (W + D) * A / 2 + WALL + 66);
 }
 
@@ -70,6 +72,7 @@ export const SHOPS = [
   { id: 'work', n: 'Candy Factory', x: 15.2, w: 5.4, h: 124, c: '#8f99c0', s: '#33568c', a: '#ffd37a' }
 ];
 export const doorX = s => s.x + s.w - .7;
+export const POND = { x: 19.4, y: 7, w: 3.2, d: 2.4, at: { x: 19.1, y: 8.1 } };
 export const PROJECTS = {
   fountain: { n: 'Cocoa fountain', goal: 1500, x: 2, y: 7.2, w: 2, d: 2, say: 'A chocolate fountain for the park.' },
   play: { n: 'Gumdrop playground', goal: 5000, x: 8, y: 7.2, w: 3, d: 2, say: 'A slide and swings, right on the grass.' },
@@ -97,6 +100,8 @@ export function streetSprite() {
     f += R(8, -100, w - 16, 21, b.s, K) + `<text x="${w / 2}" y="-84" text-anchor="middle" font-family="Lilita, Arial Black, sans-serif" font-size="15" textLength="${Math.min(w - 40, b.n.length * 8.500)}" lengthAdjust="spacingAndGlyphs" fill="#fff">${b.n}</text>`;
     d += onY(b.x, 0, f);
   }
+  d += onF(19.4, 6.95, '<ellipse cx="62" cy="50" rx="66" ry="50" fill="#c9b98a"/><ellipse cx="62" cy="50" rx="60" ry="45" fill="#5fb8dc"/><ellipse cx="56" cy="44" rx="44" ry="30" fill="#8fd9f2" opacity=".6"/><path d="M30 60q8-5 16 0t16 0M66 34q8-5 16 0t14 0" fill="none" stroke="#fff" stroke-width="2.500" opacity=".8"/><path d="M92 66a10 10 0 1 1-6-9l-4 9z" fill="#5fae64" stroke="#2f6a38"/><path d="M38 28a8 8 0 1 1-5-7l-3 7z" fill="#5fae64" stroke="#2f6a38"/><circle cx="84" cy="62" r="4" fill="#ff9fc2" stroke="#a03a66"/><path d="M-14 38h40v24h-40z" fill="#b98a5c" stroke="#5a3a20"/><path d="M-6 38v24M4 38v24M14 38v24" stroke="#5a3a20"/>');
+  { const [a, b] = P(18.9, 8.9); d += `<g transform="translate(${f1(a)} ${f1(b)})"><path d="M-2 0v-30h4V0z" fill="#8d5a34" stroke="#3a200f"/><rect x="-27" y="-46" width="54" height="19" rx="4" fill="#fff3da" stroke="#5a3a20"/><text y="-32" text-anchor="middle" font-family="Lilita, Arial Black, sans-serif" font-size="12" fill="#7a3a5a">FISHING</text></g>`; }
   const a = P(X0, D + 5), b = P(X1, D + 5); return wrap(d, -900, -330, 2060, 1130);
 }
 export function projectSprite(id, built) {

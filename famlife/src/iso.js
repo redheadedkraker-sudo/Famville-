@@ -2,7 +2,7 @@
 export const A = 40, WALL = 132, K = '#33241f';
 let G = [], gid = 0;
 /* which picture of a moving item is being drawn */
-export const fx = { f: 0 };
+export const fx = { f: 0, off: false };
 /* what is being painted: which colors belong to the main fabric, and what the frame is made of */
 export const ink = { tag: null, frame: null, main: null, set: null };
 export const defs = s => { G.push(s); }, nextId = () => 'g' + (gid++);
